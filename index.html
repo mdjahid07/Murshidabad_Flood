@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jahid · Kentrix.ai — Geospatial Intelligence</title>
+<style>
+  /* ── Reset & base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0D1117;
+    --surface:   #1C2B3A;
+    --surface2:  #162230;
+    --accent:    #4ABFB0;
+    --accent-dim:#2E7A72;
+    --text:      #E8EDF2;
+    --muted:     #7A8FA6;
+    --border:    rgba(74,191,176,0.15);
+    --grid:      rgba(74,191,176,0.06);
+    --radius:    6px;
+    --max:       860px;
+    --font-body: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --font-mono: 'Cascadia Code', 'Fira Mono', 'Consolas', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ── Layout helpers ── */
+  .container {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  section { padding: 72px 0; }
+  section + section { border-top: 1px solid var(--border); }
+
+  /* ── Coordinate grid (CSS-only, hero signature) ── */
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 40%, black 30%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 40%, black 30%, transparent 100%);
+  }
+
+  /* ── Header / Nav ── */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(13,17,23,0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+  }
+
+  .nav-logo {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+  /* ── Hero ── */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: 100px 0 88px;
+    background: linear-gradient(160deg, #0D1A26 0%, var(--bg) 60%);
+  }
+
+  .hero .container { position: relative; z-index: 1; }
+
+  .hero-eyebrow {
+    display: inline-block;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent-dim);
+    padding: 4px 10px;
+    border-radius: 3px;
+    margin-bottom: 28px;
+  }
+
+  .hero h1 {
+    font-size: clamp(2rem, 6vw, 3.4rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    margin-bottom: 22px;
+    max-width: 680px;
+  }
+
+  /* Signature: split headline — last word in accent */
+  .hero h1 .accent-word { color: var(--accent); }
+
+  .hero-sub {
+    font-size: 1.05rem;
+    color: var(--muted);
+    max-width: 520px;
+    line-height: 1.6;
+    margin-bottom: 36px;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 10px 22px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0D1117;
+  }
+
+  .btn-primary:hover { background: #62CFC1; text-decoration: none; }
+
+  /* ── Section titles ── */
+  .section-label {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 32px;
+    color: var(--text);
+  }
+
+  /* ── About ── */
+  .about-body {
+    font-size: 1.05rem;
+    color: var(--muted);
+    max-width: 640px;
+    line-height: 1.75;
+  }
+
+  .about-body strong { color: var(--text); font-weight: 600; }
+
+  /* ── Project card ── */
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .project-map {
+    width: 100%;
+    height: 320px;
+    border: none;
+    display: block;
+    background: var(--surface2);
+  }
+
+  .map-placeholder {
+    width: 100%;
+    height: 320px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.06em;
+  }
+
+  .map-placeholder svg {
+    opacity: 0.35;
+  }
+
+  /* Swap this block for your <iframe> */
+  .felt-embed-slot {
+    width: 100%;
+    height: 320px;
+    border: none;
+    display: block;
+  }
+
+  .project-body { padding: 28px 32px 32px; }
+
+  .project-meta {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .tag {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    background: rgba(74,191,176,0.1);
+    border: 1px solid rgba(74,191,176,0.2);
+    padding: 3px 9px;
+    border-radius: 3px;
+  }
+
+  .project-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    letter-spacing: -0.01em;
+  }
+
+  .project-desc {
+    font-size: 0.95rem;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 24px;
+    max-width: 600px;
+  }
+
+  .result-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .result-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.92rem;
+    color: var(--text);
+    line-height: 1.55;
+  }
+
+  .result-list li::before {
+    content: '→';
+    color: var(--accent);
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ── Skills ── */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 12px;
+  }
+
+  .skill-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    font-size: 0.88rem;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .skill-item:hover {
+    border-color: var(--accent-dim);
+    background: var(--surface2);
+  }
+
+  .skill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* ── Footer ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 28px 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    letter-spacing: 0.06em;
+  }
+
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--accent); }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .nav-links { display: none; }
+    .hero { padding: 72px 0 60px; }
+    .project-body { padding: 20px; }
+    section { padding: 52px 0; }
+    .map-placeholder, .felt-embed-slot, .project-map { height: 240px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Navigation ── -->
+<header>
+  <div class="container">
+    <nav class="nav">
+      <span class="nav-logo">Kentrix.ai</span>
+      <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#project">Work</a></li>
+        <li><a href="#skills">Skills</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<!-- ── Hero ── -->
+<section class="hero">
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="container">
+    <div class="hero-eyebrow">Geospatial Intelligence · India</div>
+    <h1>Mapping the Ground Beneath<br>Your <span class="accent-word">Decisions</span></h1>
+    <p class="hero-sub">
+      Geospatial intelligence for flood response, urban analytics, and location decisions —
+      built on satellite data and field reality.
+    </p>
+    <a href="#project" class="btn btn-primary">View Featured Project</a>
+  </div>
+</section>
+
+<!-- ── About ── -->
+<section id="about">
+  <div class="container">
+    <p class="section-label">About</p>
+    <h2 class="section-title">Who I am</h2>
+    <p class="about-body">
+      I am the founder of <strong>Kentrix.ai</strong>, a GIS and location intelligence company.
+      With an MSc in Remote Sensing and GIS, I work at the intersection of satellite analysis,
+      spatial data production, and applied urban intelligence. My projects range from
+      district-scale flood mapping to retail location analytics — always oriented toward
+      decisions that need to be grounded in place.
+    </p>
+  </div>
+</section>
+
+<!-- ── Featured Project ── -->
+<section id="project">
+  <div class="container">
+    <p class="section-label">Featured Project</p>
+    <h2 class="section-title">Recent Work</h2>
+
+    <div class="project-card">
+
+      <!-- ── FELT EMBED SLOT ──────────────────────────────────────────
+           Google Maps embed for Murshidabad flood area
+           ────────────────────────────────────────────────────────── -->
+      <iframe class="felt-embed-slot" src="Vulnerability_Map.jpg" loading="lazy"></iframe>
+      <!-- ── END FELT EMBED SLOT ── -->
+
+      <div class="project-body">
+        <div class="project-meta">
+          <span class="tag">Sentinel-2</span>
+          <span class="tag">Google Earth Engine</span>
+          <span class="tag">NDWI</span>
+          <span class="tag">QGIS</span>
+          <span class="tag">2023</span>
+        </div>
+
+        <h3 class="project-title">Murshidabad Flood Extent Mapping, 2023</h3>
+
+        <p class="project-desc">
+          Using Sentinel-2 imagery and water detection analysis on Google Earth Engine,
+          I mapped the 2023 monsoon flood across Murshidabad district. The output identified
+          approximately 142 sq km of inundated area concentrated on the east bank, delivered
+          as a visual map shared directly with an NGO field partner.
+        </p>
+
+        <ul class="result-list">
+          <li>142 sq km of flood extent delineated from pre- and post-monsoon satellite imagery</li>
+          <li>East-bank concentration identified, enabling geographically targeted relief prioritisation</li>
+          <li>Map delivered via Felt and adopted by NGO partner within the project timeline</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Skills ── -->
+<section id="skills">
+  <div class="container">
+    <p class="section-label">Skills</p>
+    <h2 class="section-title">Technical Capabilities</h2>
+    <div class="skills-grid">
+      <div class="skill-item"><span class="skill-dot"></span>Satellite image analysis — Sentinel-1/2</div>
+      <div class="skill-item"><span class="skill-dot"></span>Google Earth Engine scripting</div>
+      <div class="skill-item"><span class="skill-dot"></span>QGIS spatial analysis &amp; cartography</div>
+      <div class="skill-item"><span class="skill-dot"></span>Flood &amp; water body mapping (NDWI)</div>
+      <div class="skill-item"><span class="skill-dot"></span>Geospatial data production &amp; POI management</div>
+      <div class="skill-item"><span class="skill-dot"></span>Urban &amp; settlement analytics</div>
+      <div class="skill-item"><span class="skill-dot"></span>AI-assisted geospatial workflows</div>
+      <div class="skill-item"><span class="skill-dot"></span>Location intelligence product development</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ── -->
+<footer>
+  <div class="container">
+    <p>
+      © 2024 Kentrix.ai ·
+      <a href="mailto:jahid@kentrix.in">jahid@kentrix.in</a>
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
